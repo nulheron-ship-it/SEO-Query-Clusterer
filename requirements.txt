@@ -9,7 +9,7 @@ pillow>=10.0
 
 # Optional: Russian dictionary morphology for Topic Markers
 pymorphy3>=2.0
-pymorphy3-dicts-ru>=2.4
+pymorphy3-dicts-ru>=2.4.417150.4580142
 
 # Optional: offline semantic embeddings without PyTorch (run make_embed_model.py separately)
 # model2vec>=0.4
