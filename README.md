@@ -1,38 +1,48 @@
 # SEO-Query-Clusterer
 
-> Desktop tool (GUI + CLI) for two-level semantic clustering of search queries and video titles (`Category -> Subcategory -> Queries`), traffic/trend analytics, Excel reporting, Topic Markers (`pymorphy3`), Search Console / Webmaster integration, and optional AI assistance.
+[![CI](https://github.com/nulheron-ship-it/SEO-Query-Clusterer/actions/workflows/ci.yml/badge.svg)](https://github.com/nulheron-ship-it/SEO-Query-Clusterer/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/nulheron-ship-it/SEO-Query-Clusterer)](https://github.com/nulheron-ship-it/SEO-Query-Clusterer/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 
-Настольная программа (GUI на CustomTkinter и консольный режим) для группировки семантического ядра и заголовков видео в двухуровневую структуру **рубрика → подрубрика → запросы**, с ручной правкой дерева, анализом трафика, выгрузкой отчётов в Excel и опциональным ИИ-помощником.
+> **English** | [Русская версия (README.ru.md)](README.ru.md)
 
----
-
-## Основные возможности
-
-- **Двухуровневая кластеризация (`group_queries.py`)**:
-  - верхний уровень (рубрики) по прозрачным и редактируемым правилам `RULES`;
-  - нижний уровень (подрубрики) по правилам `SUBRULES` + автоматическая кластеризация остатка (TF-IDF + SVD + KMeans/MiniBatchKMeans с автоподбором числа кластеров или опциональными эмбеддингами `model2vec`);
-  - два профиля правил: для поисковых запросов и для заголовков видео.
-- **Интерактивный GUI (`gui_clusterer.py`)**:
-  - загрузка `.xlsx`, `.xls`, `.csv`, `.txt` (включая таблицы с `url` и метриками по периодам);
-  - дерево рубрик и подрубрик, перенос мышью (drag-and-drop), объединение, переименование, фильтр и откат изменений (**Undo**, до 20 шагов);
-  - сохранение и загрузка сессии;
-  - фильтры динамики трафика (выросшие, упавшие, с нуля, нулевые, без изменений).
-- **Маркеры тематик**:
-  - выделение наиболее характерных слов-маркеров рубрик и подрубрик с учётом морфологии (`pymorphy3`, при наличии словарей) и сквозной нумерацией.
-- **Экспорт в Excel (`.xlsx`) и CSV**:
-  - листы «Свод по рубрикам», «Структура», «Запросы» (с автоматическим разбиением при превышении лимита строк Excel), а также листы динамики, тем с нуля, диаграмм и рекомендаций по правилам.
-- **Поисковые консоли и база индексации**:
-  - подтягивание позиций, показов и кликов из **Яндекс.Вебмастера** и **Google Search Console** (подробная инструкция: [docs/SEARCH_CONSOLES.md](docs/SEARCH_CONSOLES.md));
-  - потоковый разбор крупных выгрузок Яндекс.Вебмастера (`webmaster_index.py`) с компактным локальным кэшем.
-- **ИИ-помощник (опционально, `ai_engine.py`)**:
-  - поддержка **OpenRouter** и **NVIDIA NIM**;
-  - разбор группы «разное», генерация RegEx-правил и разметка видео-интентов.
+**SEO-Query-Clusterer** is an open-source desktop application (CustomTkinter GUI + CLI engine) for two-level semantic clustering of search queries and video titles into a **Category → Subcategory → Queries** taxonomy, complete with drag-and-drop manual curation, traffic & trend analytics, multi-sheet Excel reporting, morphology-aware Topic Markers, Search Console / Webmaster integrations, and an optional AI assistant.
 
 ---
 
-## Установка и быстрый старт
+## Key Features
 
-Требуется **Python 3.10+**.
+- **Two-Level Hybrid Clustering (`group_queries.py`)**
+  - **Categories (top level):** Deterministic, transparent rule matching (`RULES`) with separate profiles for search queries and video titles.
+  - **Subcategories (second level):** Rule-based matching (`SUBRULES`) combined with automatic clustering of remaining items using TF-IDF + TruncatedSVD + KMeans/MiniBatchKMeans with silhouette-based `k` selection (or optional offline semantic embeddings via `model2vec`).
+- **Interactive Desktop GUI (`gui_clusterer.py`)**
+  - Imports `.xlsx`, `.xls`, `.csv`, and `.txt` (including multi-period traffic tables and URL columns).
+  - Tree view with drag-and-drop reorganization, merging, renaming, text filtering, and **20-step Undo**.
+  - Save & restore full working sessions (`.csv` / `.xlsx`).
+  - Built-in traffic trend filters (`grown`, `fallen`, `awake from zero`, `zero`, `flat`).
+- **Topic Markers (`compute_topic_markers`)**
+  - Sparse matrix aggregation with `pymorphy3` Russian lemmatization to surface high-precision category and subtopic marker words with continuous numbering.
+- **Production Excel & CSV Reporting**
+  - Multi-sheet `.xlsx` export: category summary, full subcategory breakdown, trend & zero-growth analysis, native Excel charts, rule-idea suggestions, and automatic sheet splitting above Excel's 1M-row limit.
+- **Search Consoles & Streaming Webmaster Index**
+  - Official **Google Search Console** & **Yandex.Webmaster** API integration (`search_console.py`) for real impressions, clicks, and average positions ([setup guide](docs/SEARCH_CONSOLES.md)).
+  - Memory-efficient streaming parser (`webmaster_index.py`) for multi-gigabyte Yandex.Webmaster URL dumps with a compact local cache.
+- **Optional AI Assistant (`ai_engine.py`)**
+  - Supports **OpenRouter** and **NVIDIA NIM** for dissolving miscellaneous (`разное`) clusters, generating RegEx rules, and tagging video intents.
+
+---
+
+## Quick Start
+
+### Option A: Windows Prebuilt Executable
+
+1. Download the latest archive (`SEO-Query-Clusterer-v1.19.1-win64.zip`) from [GitHub Releases](https://github.com/nulheron-ship-it/SEO-Query-Clusterer/releases/latest).
+2. Extract it and run `SEO_Query_Clusterer\SEO_Query_Clusterer.exe`.
+
+> Prebuilt releases exclude heavy embedding model weights (`~500 MB`) and use TF-IDF + SVD + `pymorphy3` out of the box.
+
+### Option B: Run from Source (Python 3.10+)
 
 ```bash
 git clone https://github.com/nulheron-ship-it/SEO-Query-Clusterer.git
@@ -40,15 +50,13 @@ cd SEO-Query-Clusterer
 pip install -r requirements.txt
 ```
 
-Запуск графического интерфейса:
+Launch the desktop GUI:
 
 ```bash
 python gui_clusterer.py
 ```
 
-На Windows также можно использовать `run_without_exe.bat`.
-
-Консольный режим (кластеризация файла `Запросы_кластера.csv` рядом со скриптом):
+Or run the CLI pipeline directly on a `Запросы_кластера.csv` file in the working directory:
 
 ```bash
 python group_queries.py
@@ -56,41 +64,58 @@ python group_queries.py
 
 ---
 
-## Опциональные компоненты (не включены в репозиторий)
+## Running Tests
 
-### 1. Офлайн-модель эмбеддингов (`model2vec`)
+```bash
+pip install pytest
+pytest -v
+```
 
-Тяжёлые веса модели (~500 МБ) **не хранятся в этом репозитории**. По умолчанию программа отлично работает локально на базе TF-IDF + SVD. Если нужна смысловая кластеризация на базе `model2vec`:
+GitHub Actions CI runs syntax checks and the headless `pytest` suite on every push and pull request across both `ubuntu-latest` and `windows-latest`.
+
+---
+
+## Optional Offline Semantic Embeddings (`model2vec`)
+
+Heavy model weights are intentionally **not** stored in this repository. If you want `model2vec` semantic clustering offline:
 
 ```bash
 pip install model2vec
 python make_embed_model.py
 ```
 
-Скрипт скачает модель `minishlab/potion-multilingual-128M` в локальную папку `./embed_model` (игнорируется Git).
+This downloads `minishlab/potion-multilingual-128M` into `./embed_model` (gitignored).
 
-### 2. Сборка `.exe` для Windows
+---
+
+## Building the Windows `.exe` Locally
 
 ```bat
 pip install pyinstaller
 build_gui.bat
 ```
 
-По умолчанию `build_gui.bat` собирает компактную версию в `dist\SEO_Query_Clusterer\SEO_Query_Clusterer.exe` **без тяжёлой модели**. Чтобы включить локальную папку `embed_model` в сборку, запустите `build_gui.bat --with-model`.
+By default, `build_gui.bat` produces a compact build at `dist\SEO_Query_Clusterer\SEO_Query_Clusterer.exe` without `embed_model`. Pass `--with-model` to bundle a local `./embed_model` directory.
 
 ---
 
-## Конфигурация и безопасность данных
+## Security & Portable Storage
 
-- Настройки и кэши создаются **строго рядом с программой** (не в `AppData`):
-  - `ai_config.json` — ключи OpenRouter / NVIDIA NIM (шаблон: [ai_config.example.json](ai_config.example.json));
-  - `search_console_config.json` — OAuth-токены Яндекс.Вебмастера и Google Search Console;
-  - `webmaster_index_config.json`, `sc_cache/`, `wm_cache/` — настройки и кэши индексации.
-- Все перечисленные файлы и папки добавлены в `.gitignore` и никогда не включаются в сборку `.exe`.
+All runtime configs and caches are stored strictly **next to the application** (never in `AppData`):
+
+- `ai_config.json` — OpenRouter / NVIDIA NIM API keys (see [ai_config.example.json](ai_config.example.json))
+- `search_console_config.json` — Google Search Console / Yandex.Webmaster OAuth credentials
+- `webmaster_index_config.json`, `sc_cache/`, `wm_cache/` — index settings and local caches
+
+All credential and cache files are listed in [.gitignore](.gitignore) and excluded from `.exe` builds. See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 
 ---
 
-## Автор и лицензия
+## Contributing & Changelog
 
-Разработчик: **Pavel Rylou**  
-Лицензия: [MIT](LICENSE)
+- Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+- See [CHANGELOG.md](CHANGELOG.md) for release history.
+
+## Author & License
+
+Developed by **Pavel Rylou** · Licensed under the [MIT License](LICENSE).
