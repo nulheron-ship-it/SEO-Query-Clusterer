@@ -1,0 +1,43 @@
+# Secrets and local app configuration
+ai_config.json
+search_console_config.json
+webmaster_index_config.json
+.env
+.env.*
+*.key
+*.pem
+*secret*
+*token*
+
+# App caches and user data files
+sc_cache/
+wm_cache/
+*.csv
+*.xlsx
+*.xls
+*.bak
+
+# Heavy models and build/release artifacts
+embed_model/
+build/
+dist/
+release/
+*.spec
+*.exe
+*.zip
+*.onnx
+*.safetensors
+*.bin
+*.pt
+
+# Python & IDE
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,9 @@
+{
+  "provider": "openrouter",
+  "openrouter_api_key": "",
+  "openrouter_model": "deepseek/deepseek-chat:free",
+  "nvidia_api_key": "",
+  "nvidia_model": "deepseek-ai/deepseek-v3",
+  "num_threads": 2,
+  "batch_size": 40
+}

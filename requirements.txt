@@ -1,0 +1,15 @@
+pandas>=2.0
+numpy>=1.24
+scipy>=1.11
+scikit-learn>=1.3
+openpyxl>=3.1
+customtkinter>=5.2
+requests>=2.31
+pillow>=10.0
+
+# Optional: Russian dictionary morphology for Topic Markers
+pymorphy3>=2.0
+pymorphy3-dicts-ru>=2.4
+
+# Optional: offline semantic embeddings without PyTorch (run make_embed_model.py separately)
+# model2vec>=0.4
