@@ -233,3 +233,55 @@ def test_source_has_no_legacy_branding_and_valid_version():
                 if isinstance(target, ast.Name) and target.id == "VERSION":
                     version_val = ast.literal_eval(node.value)
     assert isinstance(version_val, str) and len(version_val.split(".")) == 3
+
+
+def test_english_profile_clustering(monkeypatch):
+    monkeypatch.setattr(G, "USE_EMBEDDINGS", False)
+    monkeypatch.setattr(G, "PROFILE", "en")
+    queries = [
+        "python seo automation tutorial",
+        "google search console api python",
+        "easy chocolate cake recipe",
+        "creamy tomato soup recipe",
+        "minecraft survival base guide",
+        "toyota camry oil change interval",
+        "index fund etf investing strategy",
+        "home strength workout plan",
+    ]
+    out, summ = G.cluster_queries(pd.DataFrame({"query": queries}))
+    assert len(out) == len(queries)
+    rubrics = set(out["Основная рубрика"])
+    assert "Tech, Software & AI" in rubrics
+    assert "Recipes & Cooking" in rubrics
+    assert "Gaming" in rubrics
+    assert "Auto & Repair" in rubrics
+    assert "Finance, Crypto & Business" in rubrics
+    assert "Health, Fitness & Wellness" in rubrics
+    assert len(summ) >= 6
+
+
+def test_cli_main_en_profile(tmp_path, monkeypatch):
+    monkeypatch.setattr(G, "PROFILE", "queries")
+    monkeypatch.setattr(G, "USE_EMBEDDINGS", True)
+    in_csv = tmp_path / "en_queries.csv"
+    out_xlsx = tmp_path / "en_out.xlsx"
+    out_csv = tmp_path / "en_out.csv"
+    in_csv.write_text(
+        "python keyword clustering\n"
+        "homemade sourdough bread recipe\n"
+        "minecraft mods shaders install\n",
+        encoding="utf-8",
+    )
+
+    G.main([
+        "--input", str(in_csv),
+        "--output-xlsx", str(out_xlsx),
+        "--output-csv", str(out_csv),
+        "--profile", "en",
+        "--no-embeddings",
+    ])
+    assert out_xlsx.exists()
+    assert out_csv.exists()
+    wb = openpyxl.load_workbook(out_xlsx, read_only=True)
+    assert "Запросы" in wb.sheetnames
+    wb.close()
