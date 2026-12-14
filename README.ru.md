@@ -6,12 +6,22 @@
 
 ---
 
+## Скриншоты интерфейса
+
+![Окно результатов SEO-Query-Clusterer](docs/screenshots/gui_results.png)
+
+*Окно «Маркеры тематик» (морфология `pymorphy3` и сквозная нумерация):*
+
+![Окно маркеры тематик](docs/screenshots/topic_markers.png)
+
+---
+
 ## Основные возможности
 
 - **Двухуровневая кластеризация (`group_queries.py`)**:
   - верхний уровень (рубрики) по прозрачным и редактируемым правилам `RULES`;
   - нижний уровень (подрубрики) по правилам `SUBRULES` + автоматическая кластеризация остатка (TF-IDF + SVD + KMeans/MiniBatchKMeans с автоподбором числа кластеров или опциональными эмбеддингами `model2vec`);
-  - два профиля правил: для поисковых запросов и для заголовков видео.
+  - три встроенных профиля правил: русскоязычные запросы (`queries`), заголовки видео (`titles`) и англоязычные запросы/заголовки (`en`).
 - **Интерактивный GUI (`gui_clusterer.py`)**:
   - загрузка `.xlsx`, `.xls`, `.csv`, `.txt` (включая таблицы с `url` и метриками по периодам);
   - дерево рубрик и подрубрик, перенос мышью (drag-and-drop), объединение, переименование, фильтр и откат изменений (**Undo**, до 20 шагов);
@@ -37,21 +47,23 @@
 ```bash
 git clone https://github.com/nulheron-ship-it/SEO-Query-Clusterer.git
 cd SEO-Query-Clusterer
-pip install -r requirements.txt
+pip install -e ".[morph]"
 ```
 
 Запуск графического интерфейса:
 
 ```bash
-python gui_clusterer.py
+seo-clusterer-gui
+# или: python gui_clusterer.py
 ```
 
 На Windows также можно использовать `run_without_exe.bat`.
 
-Консольный режим (кластеризация файла `Запросы_кластера.csv` рядом со скриптом):
+Консольный режим (поддерживает аргументы CLI, включая `--profile en`):
 
 ```bash
-python group_queries.py
+seo-clusterer -i queries.csv -o grouped.xlsx --profile en --no-embeddings
+# или: python group_queries.py
 ```
 
 ---

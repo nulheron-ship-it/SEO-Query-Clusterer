@@ -38,7 +38,7 @@ import ai_engine as AI
 import search_console as SC
 import webmaster_index as WM
 
-VERSION = "1.19.1"
+VERSION = "1.20.0"
 
 def get_base_dir():
     """Папка с ресурсами (логотип, иконка). У собранного .exe это временная папка
@@ -1280,14 +1280,14 @@ class QueryClustererApp(ctk.CTk):
                      font=ctk.CTkFont(size=15, weight="bold")).pack(anchor="w", padx=12, pady=(10, 5))
         self.combo_profile = ctk.CTkOptionMenu(
             box_prof, width=330,
-            values=["Поисковые запросы", "Названия видео (заголовки)"])
+            values=["Поисковые запросы", "Названия видео (заголовки)", "English queries / titles (EN)"])
         self.combo_profile.set("Поисковые запросы")
         self.combo_profile.pack(anchor="w", padx=12, pady=(0, 6))
         CTkToolTip(self.combo_profile,
                    "«Поисковые запросы» — базовый набор правил.\n"
                    "«Названия видео» — добавляет рубрики под контент: таро и гороскопы, "
                    "обзоры, уроки по классам, аудиокниги, рыбалка, стримы, мемы, выпуски.\n"
-                   "На заголовках это примерно вдвое сокращает «Другое».")
+                   "«English queries / titles (EN)» — профиль правил для англоязычных запросов и заголовков.")
         row_mv = ctk.CTkFrame(box_prof, fg_color="transparent")
         row_mv.pack(fill="x", padx=12, pady=(0, 4))
         ctk.CTkLabel(row_mv, text="Брать только строки с просмотрами ≥").pack(side="left")
@@ -2739,7 +2739,13 @@ class QueryClustererApp(ctk.CTk):
         self.progress_bar.start()
 
         G.USE_EMBEDDINGS = bool(self.cb_embed.get())
-        G.PROFILE = "titles" if self.combo_profile.get().startswith("Названия") else "queries"
+        prof_label = self.combo_profile.get()
+        if prof_label.startswith("English"):
+            G.PROFILE = "en"
+        elif prof_label.startswith("Названия"):
+            G.PROFILE = "titles"
+        else:
+            G.PROFILE = "queries"
         G.KEEP_DUPLICATES = bool(self.cb_keep_dupes.get())
         G.EMBED_MODEL_DIR = self.entry_embed_dir.get().strip() or G.EMBED_MODEL_DIR
         G.SUB_TARGET = int(self.slider_target.get())

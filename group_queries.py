@@ -28,6 +28,7 @@ import os
 import re
 import sys
 import time
+import argparse
 import multiprocessing
 from collections import Counter, defaultdict
 from functools import lru_cache
@@ -570,8 +571,63 @@ TITLE_SUBRULES = {
 }
 
 
+# =====================================================================
+#   ENGLISH PROFILE (PROFILE = "en") — categories & subrules for EN SEO
+# =====================================================================
+EN_RULES = [
+    ("Recipes & Cooking",         r"\brecipe|\bcook|\bbaking|\bkitchen|\bingredient|\bpasta|\bsalad|\bcake|\bsoup|\bbreakfast|\bdinner|\bmeal|\bair fryer"),
+    ("Gaming",                    r"\bgam(?:e|es|ing)\b|\bminecraft|\broblox|\bfortnite|\bvalorant|\bcs2\b|\bdota|\bgta\b|\bwalkthrough|\bgameplay|\bsteam\b|\bps5\b|\bxbox\b"),
+    ("Auto & Repair",             r"\bcar\b|\bcars\b|\bauto\b|\bengine\b|\boil change|\bbrake|\btire|\brepair\b|\bmaintenance\b|\btoyota|\bhonda|\bford\b|\bbmw\b|\btesla\b|\bmechanic"),
+    ("Movies, TV & Streaming",    r"\bmovie|\bfilm|\bseries\b|\bseason \d|\bepisode|\btrailer\b|\bnetflix|\bcinema|\bwatch online|\bstreaming|\banime\b"),
+    ("Tech, Software & AI",       r"\bpython|\bjavascript|\btypescript|\bexcel\b|\blinux|\bwindows|\bmac(?:os)?\b|\bsoftware|\bapp\b|\bapi\b|\bchatgpt|\bopenai|\bai\b|\bmachine learning|\bseo\b|\bkeyword|\bsearch console|\brouter|\bsmartphone|\blaptop"),
+    ("Health, Fitness & Wellness",r"\bworkout|\bfitness|\bexercise|\byoga\b|\bhealth|\bmedical|\bdoctor|\bdiet\b|\bnutrition|\bweight loss|\bsleep\b|\bstretch|\bmental health"),
+    ("Finance, Crypto & Business",r"\bfinance|\binvest|\bstock|\bcrypto|\bbitcoin|\btax|\bmortgage|\bloan\b|\bbudget|\bmarketing|\becommerce|\bsaas\b|\bstartup|\bbusiness"),
+    ("Education & Tutorials",     r"\btutorial|\bcourse|\blearn\b|\bstudy|\bmath|\bphysics|\benglish|\blanguage|\bexam|\bcertificate|\bguide\b|\bhow to\b"),
+    ("Home, DIY & Gardening",     r"\bdiy\b|\bhome improvement|\bgarden|\bfurniture|\bwoodworking|\bplumbing|\belectrical|\brenovation|\binterior|\bcleaning"),
+    ("Travel & Outdoors",         r"\btravel|\bflight|\bhotel|\bvacation|\bcamping|\bhiking|\bitinerary|\bvisa\b|\btrip\b|\bdestination"),
+    ("Music & Podcasts",          r"\bmusic|\bsong|\bguitar|\bpiano|\bpodcast|\blyrics|\balbum|\bconcert|\bplaylist|\bbeat"),
+    ("Reviews & Comparisons",     r"\breview|\bvs\b|\bcomparison|\bbest\b|\btop \d|\bunboxing|\bbenchmark|\bpros and cons"),
+]
+
+EN_SUBRULES = {
+    "Tech, Software & AI": [
+        ("SEO & Search Analytics",   r"\bseo\b|\bkeyword|\bsearch console|\bbacklink|\bserp|\bclustering|\bsitemap|\bindexing"),
+        ("AI & LLMs",                r"\bchatgpt|\bopenai|\bai\b|\bllm|\bmachine learning|\bprompt|\bclaude|\bgemini"),
+        ("Programming & Data",       r"\bpython|\bjavascript|\btypescript|\bapi\b|\bsql\b|\bgit\b|\bdocker|\bexcel\b"),
+        ("Hardware & Devices",       r"\bsmartphone|\blaptop|\brouter|\bcpu\b|\bgpu\b|\bios\b|\bandroid|\bwindows|\blinux|\bmac"),
+    ],
+    "Recipes & Cooking": [
+        ("Baking & Desserts",        r"\bbak(?:e|ing)|\bcake|\bpastry|\bcookie|\bmuffin|\bdessert"),
+        ("Soups & Salads",           r"\bsoup|\bsalad|\bbroth|\bstew"),
+        ("Quick Meals & Air Fryer",  r"\bbreakfast|\bair fryer|\b15 min|\bquick\b|\beasy\b"),
+    ],
+    "Gaming": [
+        ("Sandbox & Survival",       r"\bminecraft|\broblox|\bsurvival|\bmods?\b"),
+        ("Shooters & Competitive",   r"\bfortnite|\bvalorant|\bcs2\b|\bdota|\bapex"),
+        ("Guides & Walkthroughs",    r"\bwalkthrough|\bguide|\bgameplay|\btips\b"),
+    ],
+    "Auto & Repair": [
+        ("Maintenance & Fluids",     r"\boil change|\bfilter|\bfluid|\bmaintenance"),
+        ("Brakes, Tires & Suspension", r"\bbrake|\btire|\bsuspension|\balignment"),
+        ("Engine & Diagnostics",     r"\bengine|\bcheck engine|\bobd|\bdiagnostic|\bbattery"),
+    ],
+    "Health, Fitness & Wellness": [
+        ("Strength & Home Workouts", r"\bworkout|\bexercise|\bmuscle|\bstrength|\bhome"),
+        ("Yoga & Mobility",          r"\byoga|\bstretch|\bmobility|\bposture"),
+        ("Nutrition & Sleep",        r"\bdiet|\bnutrition|\bweight loss|\bsleep"),
+    ],
+    "Finance, Crypto & Business": [
+        ("Investing & Stocks",       r"\binvest|\bstock|\betf|\bdividend|\bportfolio"),
+        ("Crypto & Web3",            r"\bcrypto|\bbitcoin|\bethereum|\bwallet"),
+        ("Marketing & Business",     r"\bmarketing|\becommerce|\bsaas\b|\bstartup|\btax|\bbudget"),
+    ],
+}
+
+
 def active_subrules():
-    """Подправила для текущего профиля: базовые + (для заголовков) контентные."""
+    """Подправила для текущего профиля: базовые, заголовки видео или английский профиль."""
+    if PROFILE == "en":
+        return EN_SUBRULES
     if PROFILE == "titles":
         merged = dict(SUBRULES)
         merged.update(TITLE_SUBRULES)
@@ -585,8 +641,9 @@ def active_subrules():
 #          и ресурсы тратились на каждое.
 KEEP_DUPLICATES = False
 
-# Профиль данных: "queries" — поисковые запросы (как раньше),
-#                 "titles"  — названия видео (добавляются TITLE_RULES_EXTRA).
+# Профиль данных: "queries" — поисковые запросы,
+#                 "titles"  — названия видео (добавляются TITLE_RULES_EXTRA),
+#                 "en"      — англоязычные запросы и заголовки (EN_RULES / EN_SUBRULES).
 PROFILE = "queries"
 
 
@@ -595,6 +652,8 @@ def active_rules():
 
     Для заголовков контент-рубрики вставляются перед двумя последними
     («Финансы» и «Справочное»), которые ловят общие формулировки."""
+    if PROFILE == "en":
+        return EN_RULES
     if PROFILE == "titles":
         return list(RULES[:-2]) + TITLE_RULES_EXTRA + list(RULES[-2:])
     return RULES
@@ -882,6 +941,8 @@ STOPWORDS = frozenset("""
 два об другой хоть после над больше тот через эти нас про всего них какая много
 разве три эту моя впрочем хорошо свою этой перед иногда лучше чуть том нельзя такой
 им более всегда конечно всю между это эта эти этим этих свои свое мои твои его ваш
+the and for with how to in on of at is are was were be this that from by an as or it
+my your our their you we what why when where who which can do does not no vs top best new
 """.split())
 
 _ENDINGS = sorted([
@@ -3010,15 +3071,18 @@ def append_subrule_to_code(rubric_name, subrule_name, pattern):
         return False, "Название правила содержит кавычки, обратный слэш или перевод строки — переименуйте."
 
     # --- 1) применяем в память (работает всегда, до перезапуска) ---
-    if rubric_name not in SUBRULES:
-        SUBRULES[rubric_name] = []
-    SUBRULES[rubric_name].insert(0, (name, pat))
-    # В профиле "Названия видео" active_subrules() подменяет список подправил
-    # этой рубрики ЦЕЛИКОМ версией из TITLE_SUBRULES (см. active_subrules) —
-    # только что добавленное выше правило иначе бесследно исчезало бы для
-    # текущей сессии, даже не попав в список, который реально используется.
-    if PROFILE == "titles" and rubric_name in TITLE_SUBRULES:
-        TITLE_SUBRULES[rubric_name].insert(0, (name, pat))
+    if PROFILE == "en":
+        EN_SUBRULES.setdefault(rubric_name, []).insert(0, (name, pat))
+    else:
+        if rubric_name not in SUBRULES:
+            SUBRULES[rubric_name] = []
+        SUBRULES[rubric_name].insert(0, (name, pat))
+        # В профиле "Названия видео" active_subrules() подменяет список подправил
+        # этой рубрики ЦЕЛИКОМ версией из TITLE_SUBRULES (см. active_subrules) —
+        # только что добавленное выше правило иначе бесследно исчезало бы для
+        # текущей сессии, даже не попав в список, который реально используется.
+        if PROFILE == "titles" and rubric_name in TITLE_SUBRULES:
+            TITLE_SUBRULES[rubric_name].insert(0, (name, pat))
 
     # --- 2) пробуем записать в исходник ---
     if getattr(sys, "frozen", False):
@@ -3039,7 +3103,12 @@ def append_subrule_to_code(rubric_name, subrule_name, pattern):
         # а TITLE_SUBRULES лежит выше SUBRULES, поэтому для рубрики, которая
         # есть в обоих словарях, запись в файл уходила в TITLE_SUBRULES даже в
         # профиле «запросы».
-        dict_head = "TITLE_SUBRULES = {" if (PROFILE == "titles" and rubric_name in TITLE_SUBRULES) else "\nSUBRULES = {"
+        if PROFILE == "en":
+            dict_head = "\nEN_SUBRULES = {"
+        elif PROFILE == "titles" and rubric_name in TITLE_SUBRULES:
+            dict_head = "TITLE_SUBRULES = {"
+        else:
+            dict_head = "\nSUBRULES = {"
         start_at = content.find(dict_head)
         if start_at < 0:
             start_at = 0
@@ -3080,31 +3149,53 @@ def append_subrule_to_code(rubric_name, subrule_name, pattern):
 
 
 
-def main():
+def main(argv=None):
+    global PROFILE, USE_EMBEDDINGS
+    parser = argparse.ArgumentParser(
+        description="SEO-Query-Clusterer CLI: two-level search query and title clustering."
+    )
+    parser.add_argument("-i", "--input", default=INPUT_FILE,
+                        help=f"Input file path (one query per line, default: {INPUT_FILE})")
+    parser.add_argument("-o", "--output-xlsx", default=OUTPUT_XLSX,
+                        help=f"Output Excel path (default: {OUTPUT_XLSX})")
+    parser.add_argument("--output-csv", default=OUTPUT_CSV,
+                        help=f"Output CSV path (default: {OUTPUT_CSV})")
+    parser.add_argument("--profile", choices=["queries", "titles", "en"], default=None,
+                        help="Rule profile: queries (RU), titles (RU video titles), or en (English)")
+    parser.add_argument("--no-embeddings", action="store_true",
+                        help="Disable optional model2vec embeddings (use TF-IDF + SVD only)")
+    args = parser.parse_args(argv)
+
+    if args.profile is not None:
+        PROFILE = args.profile
+    if args.no_embeddings:
+        USE_EMBEDDINGS = False
+
     t0 = time.time()
-    if not os.path.exists(INPUT_FILE):
-        log(f"ОШИБКА: файл '{INPUT_FILE}' не найден рядом со скриптом.")
+    in_path = args.input
+    if not os.path.exists(in_path):
+        log(f"ОШИБКА: файл '{in_path}' не найден.")
         sys.exit(1)
 
-    log(f"Читаю '{INPUT_FILE}' ...")
+    log(f"Читаю '{in_path}' ...")
     # Перебор кодировок как в GUI: файл, сохранённый русским Excel в cp1251,
     # раньше валил CLI-режим трейсбеком UnicodeDecodeError
     df = None
     for enc in ("utf-8-sig", "cp1251"):
         try:
-            df = pd.read_csv(INPUT_FILE, header=None, names=["query"],
+            df = pd.read_csv(in_path, header=None, names=["query"],
                              encoding=enc, sep="\x00", engine="python", quoting=3)
             break
         except UnicodeDecodeError:
             continue
     if df is None:
-        log(f"ОШИБКА: не удалось прочитать '{INPUT_FILE}' ни в UTF-8, ни в Windows-1251.")
+        log(f"ОШИБКА: не удалось прочитать '{in_path}' ни в UTF-8, ни в Windows-1251.")
         sys.exit(1)
 
     out, summ = cluster_queries(df)
 
     log("Сохраняю результаты ...")
-    save_outputs(out, summ)
+    save_outputs(out, summ, xlsx_path=args.output_xlsx, csv_path=args.output_csv)
 
     log(f"Готово за {time.time()-t0:.1f} c. "
         f"Рубрик: {out['ID рубрики'].nunique()}, подрубрик: {len(summ)}, запросов: {len(out):,}")

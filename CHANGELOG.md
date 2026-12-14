@@ -4,12 +4,13 @@ All notable changes to **SEO-Query-Clusterer** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.20.0] - 2026-12-14
 
 ### Added
-- English-first `README.md` (with `README.ru.md` preserved), `CONTRIBUTING.md`, `SECURITY.md`, and `CHANGELOG.md`.
-- GitHub Issue/PR templates and Dependabot configuration (`.github/dependabot.yml`).
-- Cross-platform headless `pytest` suite (`tests/test_core.py`) and GitHub Actions CI workflow (`.github/workflows/ci.yml`) running on Ubuntu and Windows.
+- **English clustering profile (`PROFILE = "en"`):** Added `EN_RULES`, `EN_SUBRULES`, English functional stopwords, and `"English queries / titles (EN)"` selector in the GUI (`gui_clusterer.py`).
+- **CLI arguments (`group_queries.py`):** Added `argparse` options (`-i/--input`, `-o/--output-xlsx`, `--output-csv`, `--profile`, `--no-embeddings`) while keeping zero-argument usage backwards-compatible.
+- **PyPI packaging:** Added `pyproject.toml` (`seo-clusterer` and `seo-clusterer-gui` console scripts) and `.github/workflows/pypi.yml` for Trusted Publishing.
+- **Documentation & Visuals:** Added clean GUI and Topic Markers screenshots (`docs/screenshots/`) and English-first `README.md` (with `README.ru.md` preserved), `CONTRIBUTING.md`, `SECURITY.md`, Issue/PR templates, Dependabot, headless `pytest` suite, and multi-OS CI.
 
 ## [1.19.1] - 2026-12-14
 

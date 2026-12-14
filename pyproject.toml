@@ -1,0 +1,84 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "seo-query-clusterer"
+version = "1.20.0"
+description = "Desktop GUI & CLI tool for two-level semantic clustering of search queries and video titles, traffic analytics, Excel reports, Topic Markers, and optional AI assistant."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Pavel Rylou" },
+]
+keywords = [
+  "seo",
+  "keyword-clustering",
+  "nlp",
+  "search-console",
+  "yandex-webmaster",
+  "customtkinter",
+  "excel",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Win32 (MS Windows)",
+  "Environment :: X11 Applications",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: MIT License",
+  "Natural Language :: English",
+  "Natural Language :: Russian",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = [
+  "pandas>=2.0",
+  "numpy>=1.24",
+  "scipy>=1.11",
+  "scikit-learn>=1.3",
+  "openpyxl>=3.1",
+  "customtkinter>=5.2",
+  "requests>=2.31",
+  "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+morph = [
+  "pymorphy3>=2.0",
+  "pymorphy3-dicts-ru>=2.4",
+]
+embeddings = [
+  "model2vec>=0.4",
+]
+dev = [
+  "pytest>=8.0",
+  "build>=1.0",
+  "twine>=5.0",
+]
+
+[project.scripts]
+seo-clusterer = "group_queries:main"
+seo-clusterer-gui = "gui_clusterer:main"
+
+[project.urls]
+Homepage = "https://github.com/nulheron-ship-it/SEO-Query-Clusterer"
+Repository = "https://github.com/nulheron-ship-it/SEO-Query-Clusterer"
+Issues = "https://github.com/nulheron-ship-it/SEO-Query-Clusterer/issues"
+Changelog = "https://github.com/nulheron-ship-it/SEO-Query-Clusterer/blob/main/CHANGELOG.md"
+
+[tool.setuptools]
+py-modules = [
+  "gui_clusterer",
+  "group_queries",
+  "ai_engine",
+  "search_console",
+  "webmaster_index",
+  "make_embed_model",
+]

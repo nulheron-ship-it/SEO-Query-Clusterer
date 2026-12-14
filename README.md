@@ -11,10 +11,20 @@
 
 ---
 
+## Screenshots
+
+![SEO-Query-Clusterer Results View](docs/screenshots/gui_results.png)
+
+*Topic Markers window (`pymorphy3` lemmatization & continuous numbering):*
+
+![Topic Markers Window](docs/screenshots/topic_markers.png)
+
+---
+
 ## Key Features
 
 - **Two-Level Hybrid Clustering (`group_queries.py`)**
-  - **Categories (top level):** Deterministic, transparent rule matching (`RULES`) with separate profiles for search queries and video titles.
+  - **Categories (top level):** Deterministic, transparent rule matching (`RULES`) with three built-in profiles: Russian search queries (`queries`), Russian video titles (`titles`), and English queries/titles (`en`).
   - **Subcategories (second level):** Rule-based matching (`SUBRULES`) combined with automatic clustering of remaining items using TF-IDF + TruncatedSVD + KMeans/MiniBatchKMeans with silhouette-based `k` selection (or optional offline semantic embeddings via `model2vec`).
 - **Interactive Desktop GUI (`gui_clusterer.py`)**
   - Imports `.xlsx`, `.xls`, `.csv`, and `.txt` (including multi-period traffic tables and URL columns).
@@ -42,24 +52,26 @@
 
 > Prebuilt releases exclude heavy embedding model weights (`~500 MB`) and use TF-IDF + SVD + `pymorphy3` out of the box.
 
-### Option B: Run from Source (Python 3.10+)
+### Option B: Run from Source / Package (Python 3.10+)
 
 ```bash
 git clone https://github.com/nulheron-ship-it/SEO-Query-Clusterer.git
 cd SEO-Query-Clusterer
-pip install -r requirements.txt
+pip install -e ".[morph]"
 ```
 
 Launch the desktop GUI:
 
 ```bash
-python gui_clusterer.py
+seo-clusterer-gui
+# or: python gui_clusterer.py
 ```
 
-Or run the CLI pipeline directly on a `Запросы_кластера.csv` file in the working directory:
+Or run the CLI pipeline directly (supports Russian `queries`/`titles` and English `en` profiles):
 
 ```bash
-python group_queries.py
+seo-clusterer -i queries.csv -o grouped.xlsx --profile en --no-embeddings
+# or: python group_queries.py
 ```
 
 ---
