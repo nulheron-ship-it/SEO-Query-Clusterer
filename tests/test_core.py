@@ -3,18 +3,21 @@
 
 import ast
 import datetime
+import sys
 from pathlib import Path
 
 import openpyxl
 import pandas as pd
 import pytest
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
 import ai_engine as AI
 import group_queries as G
 import search_console as SC
 import webmaster_index as WM
-
-REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_normalize_basic():
